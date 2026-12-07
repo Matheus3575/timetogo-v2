@@ -1,0 +1,218 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #17222f;
+  background: #f4f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --surface: rgba(255, 255, 255, .97);
+  --surface-solid: #ffffff;
+  --surface-soft: #f4f6f9;
+  --text: #17222f;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --blue: #2676ef;
+  --blue-dark: #1d64d1;
+  --shadow: -8px 0 32px rgba(23, 37, 52, .1);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 14px; }
+button, input { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid rgba(38, 118, 239, .28); outline-offset: 2px; }
+
+.app-shell { min-height: 100vh; height: 100dvh; overflow: hidden; background: #edf1f4; color: var(--text); transition: color .2s, background .2s; }
+.map-stage { width: 100%; height: 100%; position: relative; overflow: hidden; }
+.map-canvas { position: absolute; inset: 0; background: #e7edf0; }
+.map-canvas .mapboxgl-ctrl-bottom-left { left: 16px; bottom: 72px; }
+.map-canvas .mapboxgl-ctrl-group { border-radius: 12px; overflow: hidden; box-shadow: 0 3px 12px rgba(20, 34, 50, .14); }
+.map-canvas .mapboxgl-ctrl-group button { width: 38px; height: 38px; }
+
+.map-empty-state, .map-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(ellipse at 42% 45%, rgba(255,255,255,.96), rgba(228,235,239,.94) 76%); color: #475569; text-align: center; z-index: 1; padding: 24px; }
+.map-empty-state strong { font: 800 20px Manrope, sans-serif; color: #1b2937; }
+.map-empty-state span:not(.empty-map-icon) { font-size: 14px; }
+.map-empty-state code { color: #155fca; background: #e9f1ff; padding: 2px 6px; border-radius: 5px; }
+.empty-map-icon { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: var(--blue); background: white; box-shadow: 0 6px 20px rgba(36, 66, 97, .12); }
+.map-loading { z-index: 2; flex-direction: row; font-size: 15px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Map tools (bottom-left) */
+.map-tools { position: absolute; bottom: 20px; left: 16px; z-index: 3; display: flex; gap: 8px; align-items: center; }
+.map-tools .MuiButton-root { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface); box-shadow: 0 3px 14px rgba(23, 37, 52, .12); backdrop-filter: blur(12px); font-size: 13px; font-weight: 600; }
+.map-tools .MuiButton-root:hover { background: var(--surface-solid); transform: translateY(-1px); }
+
+/* Docked right sidebar */
+.route-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 5; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-radius: 0; background: var(--surface-solid); box-shadow: var(--shadow); transition: transform .25s ease; }
+.route-panel.MuiPaper-root { background: var(--surface-solid); color: var(--text); border-radius: 0; }
+.route-panel.collapsed { transform: translateX(100%); }
+.route-panel.collapsed.MuiPaper-root { overflow: visible; }
+
+.expand-panel-button.MuiIconButton-root { position: absolute; top: 20px; left: -52px; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-solid); color: var(--text); box-shadow: 0 4px 16px rgba(23, 37, 52, .14); }
+.expand-panel-button.MuiIconButton-root:hover { color: var(--blue); border-color: #bdd4fa; background: var(--surface-solid); }
+
+/* Integrated sidebar header with brand & actions */
+.panel-topbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.brand { text-decoration: none; display: flex; align-items: center; gap: 10px; color: var(--text); font: 800 20px Manrope, sans-serif; letter-spacing: -.5px; }
+.brand b { color: var(--blue); }
+.brand-mark { display: grid; place-items: center; height: 34px; width: 34px; border-radius: 10px; background: var(--blue); color: white; }
+.panel-topbar-actions { display: flex; align-items: center; gap: 6px; }
+.panel-action-btn.MuiIconButton-root { position: relative; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: transparent; transition: color .15s, border-color .15s, background .15s; }
+.panel-action-btn.MuiIconButton-root:hover { color: var(--blue); border-color: #bdd4fa; background: var(--surface-soft); }
+.history-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px; background: var(--blue); color: white; font-size: 11px; font-weight: 700; line-height: 1; }
+
+/* Sidebar scrollable body */
+.panel-body { flex: 1; overflow-y: auto; padding: 22px 22px 24px; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.panel-heading { margin-bottom: 18px; }
+.panel-heading h1 { font: 800 24px Manrope, sans-serif; margin: 0; letter-spacing: -.6px; color: var(--text); }
+
+/* Form & location inputs */
+.route-form { display: flex; flex-direction: column; gap: 14px; }
+.fields-stack { position: relative; }
+.location-field { position: relative; z-index: 2; }
+.location-field label { display: block; margin: 0 0 6px 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.location-input-shell { position: relative; }
+.location-text-field.MuiFormControl-root { display: block; }
+.location-text-field .MuiOutlinedInput-root { height: 48px; padding: 0; color: var(--text); border-radius: 11px; background: var(--surface-solid); transition: box-shadow .18s; }
+.location-text-field .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline { border-color: #cbd5e1; }
+.location-text-field .MuiOutlinedInput-notchedOutline { border-color: var(--line); }
+.location-text-field .MuiOutlinedInput-root.Mui-focused { box-shadow: 0 0 0 3px rgba(38, 118, 239, .1); }
+.location-text-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--blue); border-width: 1px; }
+.location-text-field .MuiOutlinedInput-input { min-width: 0; padding: 0 12px; font: 500 14px 'DM Sans', sans-serif; }
+.location-text-field .MuiOutlinedInput-input::placeholder { color: #94a3b8; opacity: 1; font-weight: 400; }
+.location-text-field .MuiInputAdornment-root { color: #94a3b8; }
+.fields-stack > .location-field:first-child .location-text-field .MuiInputAdornment-root:first-of-type { color: #16a34a; }
+.fields-stack > .location-field:last-child .location-text-field .MuiInputAdornment-root:first-of-type { color: #ef4444; }
+.location-text-field .MuiInputAdornment-positionStart { margin-left: 13px; margin-right: 0; }
+.location-text-field .MuiInputAdornment-positionEnd { margin-right: 6px; }
+.clear-input.MuiIconButton-root { width: 32px; height: 32px; padding: 0; color: #94a3b8; border-radius: 8px; }
+.clear-input.MuiIconButton-root:hover { color: var(--text); background: var(--surface-soft); }
+
+.field-connector { height: 22px; display: flex; align-items: center; position: relative; margin-left: 20px; width: 48px; }
+.field-connector > span { width: 1px; height: 100%; background: var(--line); }
+.field-connector .MuiIconButton-root { position: absolute; left: 16px; top: 50%; width: 32px; height: 32px; padding: 0; transform: translateY(-50%); border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface-solid); }
+.field-connector .MuiIconButton-root:hover { color: var(--blue); border-color: #bdd4fa; background: var(--surface-soft); }
+
+/* Autocomplete suggestions */
+.suggestions.MuiPaper-root { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 12; margin: 0; padding: 6px; overflow: hidden; list-style: none; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-solid); box-shadow: 0 12px 28px rgba(25, 42, 59, .16); }
+.suggestions li + li { border-top: 1px solid var(--line); }
+.suggestion-option.MuiButton-root { min-height: 52px; display: flex; justify-content: flex-start; gap: 11px; padding: 8px 10px; color: var(--text); text-align: left; border-radius: 8px; font-size: 13px; line-height: 1.35; }
+.suggestion-option.MuiButton-root:hover { background: var(--surface-soft); }
+.suggestion-pin { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; color: var(--blue); background: #eff5ff; border-radius: 9px; }
+.suggestions strong, .suggestions small { display: block; max-width: 295px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggestions strong { font-size: 14px; font-weight: 600; color: var(--text); }
+.suggestions small { margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+.primary-button.MuiButton-root { width: 100%; min-height: 48px; gap: 9px; border-radius: 11px; background: var(--blue); box-shadow: 0 4px 12px rgba(38, 118, 239, .2); font-size: 15px; font-weight: 700; }
+.primary-button.MuiButton-root:hover { background: var(--blue-dark); box-shadow: 0 5px 14px rgba(38, 118, 239, .24); }
+.primary-button.MuiButton-root:disabled { color: white; opacity: .75; }
+
+.route-alert.MuiAlert-root { margin-top: 12px; padding: 6px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+
+/* Sections & route cards */
+.routes-results { margin-top: 24px; }
+.section-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text); font-size: 14px; font-weight: 700; }
+.count-pill.MuiChip-root { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: #edf4ff; color: var(--blue); font-size: 12px; font-weight: 700; }
+
+.route-card.MuiCard-root { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-solid); margin-bottom: 12px; transition: border-color .15s, box-shadow .15s; }
+.route-card.selected.MuiCard-root { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(38, 118, 239, .1); }
+.route-card-main.MuiCardActionArea-root { display: block; width: 100%; text-align: left; }
+.route-card-content.MuiCardContent-root { padding: 14px 14px 12px; }
+.route-card-content.MuiCardContent-root:last-child { padding-bottom: 12px; }
+
+.route-points { position: relative; display: flex; gap: 11px; align-items: stretch; padding-left: 3px; }
+.route-points > div { min-width: 0; display: grid; gap: 10px; }
+.route-points b { display: block; max-width: 320px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 500; color: var(--text); }
+.point { z-index: 1; width: 8px; height: 8px; flex: 0 0 auto; margin-top: 5px; border: 1.5px solid white; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 1px #16a34a; }
+.point.end { background: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+.point-line { position: absolute; top: 13px; bottom: 13px; left: 6.5px; border-left: 1.5px dashed #cbd5e1; }
+
+.route-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.route-metrics > div { min-width: 0; display: grid; gap: 4px; }
+.route-metrics span { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.route-metrics strong { color: var(--text); font-size: 15px; font-weight: 700; }
+.route-metrics .metric-good strong { color: #16865c; }
+.route-metrics .metric-bad strong { color: #c44943; }
+
+.route-card-actions.MuiCardActions-root { min-height: 40px; justify-content: flex-end; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--surface-soft); }
+.route-card-actions .MuiIconButton-root { width: 32px; height: 32px; padding: 0; border-radius: 8px; color: var(--muted); }
+.route-card-actions .MuiIconButton-root:hover { color: var(--blue); background: #edf4ff; }
+
+/* Popular routes */
+.examples-section { margin-top: 24px; }
+.example-row.MuiButton-root { min-height: 48px; justify-content: flex-start; gap: 11px; padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--text); border-radius: 8px; text-align: left; font-size: 13px; font-weight: 600; }
+.example-row.MuiButton-root:hover { color: var(--blue); background: var(--surface-soft); }
+.example-icon { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; color: var(--muted); background: var(--surface-soft); border-radius: 8px; }
+.example-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.example-plus { color: var(--muted); flex: 0 0 auto; }
+.example-row:hover .example-plus { color: var(--blue); }
+
+/* Map markers */
+.route-marker { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid white; border-radius: 50% 50% 50% 5px; transform: rotate(-45deg); background: #64748b; color: white; box-shadow: 0 2px 8px rgba(20, 35, 50, .3); font: 700 12px 'DM Sans', sans-serif; }
+.route-marker::first-letter { transform: rotate(45deg); }
+.route-marker.selected { background: var(--blue); }
+
+/* History modal */
+.modal-backdrop.MuiBackdrop-root { background: rgba(15, 25, 35, .4); backdrop-filter: blur(5px); }
+.history-modal.MuiPaper-root { width: min(560px, 100%); max-height: min(740px, 90vh); display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); box-shadow: 0 24px 80px rgba(15, 29, 43, .25); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.history-dialog-title.MuiDialogTitle-root { margin: 0; padding: 0; color: var(--text); font: 800 22px Manrope, sans-serif; letter-spacing: -.5px; }
+.history-dialog-content.MuiDialogContent-root { overflow-y: auto; padding: 0; }
+.empty-history { min-height: 240px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+.empty-history > span { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 14px; color: var(--blue); background: #edf4ff; border-radius: 15px; }
+.empty-history strong { font: 700 16px Manrope, sans-serif; color: var(--text); }
+.empty-history p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.history-list { overflow-y: auto; padding: 6px 0; }
+.history-item { display: flex; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.history-route-icon { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; color: var(--blue); background: #edf4ff; border-radius: 10px; }
+.history-route.MuiButton-root { min-width: 0; flex: 1; display: grid; justify-content: stretch; gap: 5px; padding: 0; color: var(--text); text-align: left; border-radius: 0; font-size: 14px; }
+.history-route.MuiButton-root:hover { background: transparent; }
+.history-route strong, .history-route > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; color: var(--text); }
+.history-route > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-weight: 400; }
+.history-route small { color: var(--muted); font-size: 12px; }
+.history-line { width: 14px; border-top: 1.5px dashed #94a3b8; }
+.delete-button.MuiIconButton-root { width: 36px; height: 36px; flex: 0 0 auto; padding: 0; color: var(--muted); border-radius: 9px; }
+.delete-button.MuiIconButton-root:hover { color: #c54c4c; background: #fff0ef; }
+.modal-footer.MuiDialogActions-root { flex: 0 0 auto; justify-content: space-between; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.modal-footer.MuiDialogActions-root .MuiButton-root { min-height: 38px; padding: 0 18px; border-radius: 9px; font-size: 14px; }
+
+/* Dark theme */
+.dark {
+  --surface: rgba(29, 35, 43, .96);
+  --surface-solid: #1c222a;
+  --surface-soft: #252d37;
+  --text: #e6ebef;
+  --muted: #94a3b8;
+  --line: #303a46;
+  --shadow: -8px 0 32px rgba(0, 0, 0, .4);
+  background: #15191f;
+}
+.dark .location-text-field .MuiOutlinedInput-root { background: var(--surface-solid); }
+.dark .location-text-field .MuiOutlinedInput-notchedOutline { border-color: var(--line); }
+.dark .location-text-field .MuiOutlinedInput-input::placeholder { color: #64748b; }
+.dark .suggestion-pin, .dark .route-card-icon, .dark .history-route-icon, .dark .empty-history > span { background: #223650; }
+.dark .route-card-actions .MuiIconButton-root:hover { background: #223650; }
+.dark .count-pill.MuiChip-root { background: #223650; color: #7bb3ff; }
+.dark .map-empty-state, .dark .map-loading { background: radial-gradient(ellipse at 42% 45%, rgba(44,53,63,.98), rgba(21,26,32,.98) 76%); color: #aeb9c3; }
+.dark .map-empty-state strong { color: #e5ebf1; }
+.dark .map-empty-state code { background: #253b55; color: #96c0ff; }
+.dark .delete-button.MuiIconButton-root:hover { background: rgba(197, 76, 76, .16); }
+
+/* Mobile responsive (bottom sheet) */
+@media (max-width: 680px) {
+  .app-shell { height: 100dvh; min-height: 560px; }
+  .route-panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 64vh; border-left: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; }
+  .route-panel.MuiPaper-root { border-radius: 18px 18px 0 0; }
+  .route-panel.collapsed { transform: translateY(100%); }
+  .expand-panel-button.MuiIconButton-root { top: -54px; left: auto; right: 14px; transform: rotate(90deg); }
+  .panel-topbar { padding: 14px 16px; }
+  .panel-body { padding: 16px; }
+  .panel-heading h1 { font-size: 21px; }
+  .map-tools { bottom: auto; top: 14px; left: 12px; }
+  .map-canvas .mapboxgl-ctrl-bottom-left { left: 12px; bottom: auto; top: 64px; }
+  .history-modal.MuiPaper-root { max-height: 88vh; padding: 18px; border-radius: 15px; }
+  .history-dialog-title.MuiDialogTitle-root { font-size: 20px; }
+}
